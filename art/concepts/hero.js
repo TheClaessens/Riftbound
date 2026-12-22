@@ -10,13 +10,16 @@ import { pyromancerHero } from '../../src/game/heroes/pyromancer.js';
 //  (idle, run, cast, slam, dash, victory…). Only the pivots differ, and they come from the GLB.
 // =====================================================================================
 
+// Textures go through <img> rather than fetch(blob:): strict content policies allow the first and block the second.
+const loader = new GLTFLoader().register((parser) => { parser.textureLoader = new THREE.TextureLoader(parser.options.manager); return { name: 'img-textures' }; });
+
 // glTF skins on a Skeleton whose matrices are written straight from solvePose().
 class RigSkeleton extends THREE.Skeleton {
   update() { if (this.boneTexture) this.boneTexture.needsUpdate = true; }
 }
 
 export async function loadHero(url, { id = 'concept', emitters = {}, stride = 1.95, onProgress } = {}) {
-  const gltf = await new GLTFLoader().loadAsync(url, onProgress && ((e) => onProgress(url, e.loaded)));
+  const gltf = await loader.loadAsync(url, onProgress && ((e) => onProgress(url, e.loaded)));
   let src = null;
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((o) => { if (o.isSkinnedMesh) src ??= o; });
@@ -31,7 +34,7 @@ export async function loadHero(url, { id = 'concept', emitters = {}, stride = 1.
 
 // The patch of world the hero stands on: a plain static mesh.
 export async function loadGround(url, onProgress) {
-  const gltf = await new GLTFLoader().loadAsync(url, onProgress && ((e) => onProgress(url, e.loaded))); let m = null;
+  const gltf = await loader.loadAsync(url, onProgress && ((e) => onProgress(url, e.loaded))); let m = null;
   gltf.scene.traverse((o) => { if (o.isMesh) m ??= o; });
   return { geometry: m.geometry, material: m.material };
 }
