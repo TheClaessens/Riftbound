@@ -17,8 +17,11 @@ installUiScale();   // 1rem snapped to device pixels (css/theme.css authors in -
 ensureIcons();      // inject the Crownforge icon sprite once
 
 // Art style: today's look, or the Inkfire slice with ?style=ink (src/ink/README.md). Loaded only when asked for.
-const ink = new URLSearchParams(location.search).get('style') === 'ink' ? await import('./ink/index.js') : null;
-await ink?.install();
+// If any of it cannot load (the store build ships without it), the game starts with today's look.
+let ink = null;
+if (new URLSearchParams(location.search).get('style') === 'ink') {
+  try { const m = await import('./ink/index.js'); await m.install(); ink = m; } catch (err) { console.warn('[ink] style not available:', err); }
+}
 
 const engine = new Engine(document.getElementById('game'));
 const input = new Input(engine.canvas, engine.camera);

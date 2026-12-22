@@ -23,6 +23,8 @@ ES modules need to be served over HTTP (opening `index.html` directly won't work
 
 Then open http://localhost:8080. To play every class at any Rift Tier, tick **Unlock all** on the title screen (or add `?unlockall` / `#unlockall` to the URL). Switching it off restores your earned unlocks.
 
+To see the new Inkfire art style in progress, open http://localhost:8080/?style=ink&unlockall and pick the Pyromancer ([what is restyled so far](src/ink/README.md)).
+
 ## CrazyGames build
 
 `powershell -ExecutionPolicy Bypass -File tools/package-crazygames.ps1 [-Version 6.2]` writes `dist/crazygames/` and `dist/scions-crazygames-<version>.zip` (upload the zip in the CrazyGames Developer Portal). For a fast cold load it bundles all ~150 modules (and the minified three.js) into one `bundle.js` that runs them as blob ES modules (with a fallback to the plain files), inlines the CSS, and starts the CrazyGames SDK v3 during the download. `src/platform.js` reports loading and gameplay start/stop, drops the player straight into a run, hides links that leave the game, and logs `[platform] boot: …` phase timings to the console. Test it locally with the `riftbound-crazygames` launch config (port 8095), or add `?platform=crazygames` to the normal dev URL. The repo root (GitHub Pages) loads no SDK.

@@ -10,6 +10,8 @@ A baseline for restyling the game. Same hero, same 26-bone rig, same procedural 
 
 Nothing in `src/` imports this folder. The shipped game is unchanged.
 
+**Inkfire was chosen.** The first full slice of it runs in the real game with `?style=ink`: see [`src/ink/README.md`](../src/ink/README.md).
+
 ## Look at them
 
 Run `npm start` in the repo root, then open:

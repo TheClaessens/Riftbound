@@ -15,18 +15,22 @@ import { installSound } from './sound.js';
 // =====================================================================================
 
 export async function install() {
-  document.body.classList.add('ink');
+  // everything that can fail to load comes first: if it does, nothing has been changed and main.js keeps today's look
   const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../../css/ink.css', import.meta.url).href });
+  const styled = new Promise((ok, no) => { css.onload = ok; css.onerror = () => no(new Error('css/ink.css did not load')); });
   document.head.append(css);
-  installShader();
-  inkPresets();
   const [hero, goblin] = await Promise.all([
     sculptedBody('pyromancer.glb', HEROES.pyromancer, {
       id: 'inkPyromancer', stride: HEROES.pyromancer.stride * 1.12,
     }),
     sculptedBody('goblin.glb', creatureFor('husk'), { id: 'inkGoblin' }),
     loadKit(),
+    styled,
   ]);
+
+  document.body.classList.add('ink');
+  installShader();
+  inkPresets();
   hero.emitters = {
     chimney: { bone: 'chimney', at: [0.331, 2.35, -0.299] }, palm: { bone: 'focus', at: [-0.45, 0.49, 0.04] }, knuckles: { bone: 'flames', at: [-0.45, 0.74, 0.18] },
     coal: { bone: 'foreR', at: [-0.39, 1.0, 0.03] }, door: { bone: 'pack', at: [0, 1.30, -0.50] }, footL: { bone: 'footL', at: [0.15, 0.02, 0.06] }, footR: { bone: 'footR', at: [-0.15, 0.02, 0.06] },
@@ -60,9 +64,10 @@ export function attach(game) {
   const update = game.update;
   game.update = function (dt) {
     const t0 = game.time;
-    kills = 0; gap -= dt; freeze -= dt;
+    const real = Math.max(0, dt);                 // the very first frame after a long load can carry a negative step
+    kills = 0; gap = Math.max(0, gap - real); freeze = Math.max(0, freeze - real);
     update.call(game, dt);
-    const sim = game.state === 'title' ? dt : Math.max(0, game.time - t0);   // hit-stops and pauses hold the drawing too
+    const sim = game.state === 'title' ? real : Math.max(0, game.time - t0);   // hit-stops and pauses hold the drawing too
     inkTime.value += sim;
     inkFreeze.uInkFreeze.value = freeze > 0 && !calm?.matches ? 1 : 0;       // reduced motion keeps the pause, not the flash
     fire.update(sim);

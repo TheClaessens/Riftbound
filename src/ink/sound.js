@@ -21,9 +21,9 @@ export function installSound(audio) {
     if (!this._canPlaySound('fire', 2, 100)) return;
     try {
       const now = this._now(), strong = now - last > 0.9; last = now;
-      this._noise({ dur: 0.10, gain: 0.13, attack: 0.03, filterType: 'bandpass', freqStart: 700, freqEnd: 4200, Q: 1.6 });
-      drum(strong ? 0.17 : 0.09, strong ? 150 : 130, 0.05);                      // held fire is a roll, not a wall of downbeats
-      pluck(SCALE[step++ % SCALE.length], strong ? 0.035 : 0.022, 0.06);
+      this._noise({ dur: 0.10, gain: 0.10, attack: 0.03, filterType: 'bandpass', freqStart: 700, freqEnd: 4200, Q: 1.6 });
+      drum(strong ? 0.085 : 0.040, strong ? 150 : 130, 0.05);                      // held fire is a roll, not a wall of downbeats
+      pluck(SCALE[step++ % SCALE.length], strong ? 0.026 : 0.015, 0.06);
     } catch { /* audio is never worth a crash */ }
   };
 
@@ -41,11 +41,11 @@ export function installSound(audio) {
     bigHit(hush = 0.09) {
       const bus = audio.sfxBus, ctx = audio.ctx;
       if (!bus || !ctx || !audio._canPlaySound('ink_big', 1, 400)) return;
-      const t = ctx.currentTime;
+      const t = audio._now();
       try {
         bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(1, t); bus.gain.linearRampToValueAtTime(0.02, t + 0.012); bus.gain.setValueAtTime(0.02, t + hush); bus.gain.linearRampToValueAtTime(1, t + hush + 0.006);
-        drum(0.34, 118, hush + 0.004); drum(0.20, 84, hush + 0.012); pluck(147, 0.06, hush + 0.02);
-        audio._noise({ dur: 0.5, gain: 0.07, attack: 0.01, filterType: 'lowpass', freqStart: 900, freqEnd: 120, delay: hush });
+        drum(0.21, 118, hush + 0.004); drum(0.12, 84, hush + 0.012); pluck(147, 0.04, hush + 0.02);
+        audio._noise({ dur: 0.5, gain: 0.05, attack: 0.01, filterType: 'lowpass', freqStart: 900, freqEnd: 120, delay: hush });
       } catch { /* same */ }
     },
   };

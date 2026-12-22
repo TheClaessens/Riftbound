@@ -73,7 +73,13 @@ export function setupEngine(engine) {
   engine.bloom.strength = 0.12; engine.bloom.radius = 0.3; engine.bloom.threshold = 1.0;
   engine.sun.shadow.intensity = 1;
   const g = engine.grade.material;
-  g.fragmentShader = g.fragmentShader.replace('gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);', /* glsl */`
+  // The hero is always cut out with a paper edge (the engine draws it only when something covers them): a dark
+  // figure in a dark crowd has to be found in one glance. The warm / red danger rim still takes over on top.
+  const swap = (from, to) => { if (!g.fragmentShader.includes(from)) console.warn('[ink] grade shader changed, skipped:', from.slice(0, 48)); g.fragmentShader = g.fragmentShader.replace(from, to); };
+  swap('if (isHero < 0.5 && (gate > 0.0 || lowRim > 0.0))', 'if (isHero < 0.5)');
+  swap('vUv + dir * uHeroPx.x', 'vUv + dir * uHeroPx.x * 1.45');
+  swap('col = mix(col, lightC, hin * rimK);', 'col = mix(col, mix(vec3(1.0, 0.95, 0.84), lightC, rimK), hin);');
+  swap('gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);', /* glsl */`
       col = max(col, vec3(0.0));
       float peak = max(col.r, max(col.g, col.b));
       if (peak > 1.0) col = mix(col / peak, vec3(1.0), 0.35 * smoothstep(1.6, 6.0, peak));
@@ -81,11 +87,12 @@ export function setupEngine(engine) {
         float lum = dot(col, vec3(0.3, 0.59, 0.11)), sat = peak - min(col.r, min(col.g, col.b));
         vec2 fd = (vUv - uInkAt) * vec2(1.7778, 1.0); float fr = length(fd), fa = atan(fd.y, fd.x) * 38.0, id = floor(fa);
         float h = fract(sin(id * 12.9898 + 4.1) * 43758.5453), ray = step(0.42 + 0.5 * h, fr) * step(abs(fract(fa) - 0.5), 0.10 + 0.34 * h * smoothstep(0.3, 1.1, fr));
-        vec3 two = mix(vec3(0.0061, 0.004, 0.0091), vec3(0.93, 0.84, 0.66), smoothstep(0.10, 0.13, lum));
-        two = mix(two, vec3(0.87, 0.040, 0.012), step(0.30, sat) * step(col.b * 2.2, col.r) * step(col.g * 1.25, col.r));   // only fire keeps its colour
+        vec3 two = mix(vec3(0.0061, 0.004, 0.0091), vec3(0.93, 0.84, 0.66), step(0.115, lum));
+        two = mix(two, vec3(0.87, 0.040, 0.012), step(0.66, col.r) * step(0.30, sat) * step(col.b * 2.2, col.r) * step(col.g * 1.25, col.r));   // only fire keeps its colour, not the maples
         col = mix(two, vec3(0.0061, 0.004, 0.0091), ray);
       }
-      gl_FragColor = vec4(col, 1.0);`).replace('void main()', 'uniform float uInkFreeze; uniform vec2 uInkAt;\n    void main()');
+      gl_FragColor = vec4(col, 1.0);`);
+  swap('void main()', 'uniform float uInkFreeze; uniform vec2 uInkAt;\n    void main()');
   Object.assign(g.uniforms, inkFreeze);
   g.needsUpdate = true;
 }
