@@ -14,6 +14,9 @@ export function creatureFor(typeId) {
   return REGISTRY[typeId] ?? testBiped;
 }
 
+/** Art styles (src/ink) swap a body here, before a run starts. */
+export function setCreature(typeId, def) { REGISTRY[typeId] = def; }
+
 export function bossCreatureFor(bossId) {
   return BOSS_REGISTER[bossId] ?? null;
 }

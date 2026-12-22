@@ -118,12 +118,19 @@ export const DEBRIS = {
     shatter: 'fireCinder' },
 };
 
+// ---------------------------------------------------------------- art-style hook (src/ink)
+// A function set here replaces that look; gameplay never changes.
+//   starter bolt: trail(game, p, dt, L) · hit(game, p, L, enemy, pass) · drop(game, p) · cast(game, player, point)
+//   lick(x, y, z, vx, vy, vz, life, size, delay) = one flame tongue · scorch(pos, r, life) · wildfire(game, pos, r)
+export const FIRE_STYLE = { trail: null, hit: null, drop: null, cast: null, lick: null, scorch: null, wildfire: null };
+
 // ---------------------------------------------------------------- sprites
 const _rr = (r) => (Array.isArray(r) ? r[0] + Math.random() * (r[1] - r[0]) : r ?? 0);
 
 // One sprite with explicit everything (undefined = preset default). delay > 0 = born later (free).
 export function spr(vfx, name, x, y, z, vx, vy, vz, life, size, grav, drag, rot, stretch, delay = 0) {
   const p = vfx.preset(name), d = p.d;
+  if (FIRE_STYLE.lick && name === 'fireLick') return FIRE_STYLE.lick(x, y, z, vx, vy, vz, life ?? _rr(d.life), size ?? _rr(d.size), delay);
   p.layer.spawn(x, y, z, vx, vy, vz, vfx.time + delay, life ?? _rr(d.life ?? [0.4, 0.6]),
     grav ?? d.gravity ?? 0, drag ?? d.drag ?? 0, size ?? _rr(d.size ?? 0.3), p.row,
     rot ?? (typeof d.rot === 'number' ? d.rot + (Math.random() - 0.5) * 0.3 : Math.random() * 6.283), _rr(d.spin ?? 0), stretch ?? d.stretch ?? 0, p.packed);
@@ -154,6 +161,7 @@ export function fireDecal(game, kind, pos, radius, life, opts) {
 // Scorch whose ragged edge sits on r (the mask edge averages 0.92 of the decal radius).
 // Glowing ember cracks cool over glowLife (glow = live); dead char holds until life.
 export function scorch(game, pos, r, glowLife = 0.4, life = 1.5, o = {}) {
+  if (FIRE_STYLE.scorch) return FIRE_STYLE.scorch(pos, r, life);
   return fireDecal(game, 'scorch', { x: pos.x, z: pos.z }, r / 0.92, life, {
     grow: o.grow ?? 0.1, fade: o.fade ?? 0.8, alpha: o.alpha ?? 0.62, color: 0x241a16,
     accent: o.accent ?? 0xffc04a, hdr: o.hdr ?? 2.0, intensity: o.intensity ?? 1, extra: 3 / Math.max(0.05, glowLife),
@@ -320,6 +328,7 @@ const _h = new THREE.Vector3();
 
 // Cinder Bolt / Starfall cinder. L: { rank, scale, star }. Call from Projectile.onUpdate.
 export function cinderTrail(game, p, dt, L) {
+  if (FIRE_STYLE.trail) return FIRE_STYLE.trail(game, p, dt, L);
   const v = game.vfx;
   if (!v || dt <= 0) return;
   const T = fireTier(game);
@@ -364,6 +373,7 @@ export function cinderTrail(game, p, dt, L) {
 
 // Cinder impact. pass = true while the bolt punches through (r5 pierce).
 export function cinderHit(game, p, L, e, pass) {
+  if (FIRE_STYLE.hit) return FIRE_STYLE.hit(game, p, L, e, pass);
   const v = game.vfx;
   if (!v) return;
   const T = fireTier(game), x = p.pos.x, y = p.pos.y, z = p.pos.z;
@@ -379,6 +389,7 @@ export function cinderHit(game, p, L, e, pass) {
 
 // Bolt ran out of range: the coal drops, bounces once and gutters out.
 export function cinderDrop(game, p) {
+  if (FIRE_STYLE.drop) return FIRE_STYLE.drop(game, p);
   const v = game.vfx;
   if (!v) return;
   const T = fireTier(game);

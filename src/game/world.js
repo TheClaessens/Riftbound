@@ -43,7 +43,7 @@ const HAZ_STORM = { type: 'hazard', kind: 'lightning', name: 'Lightning Strike' 
 const FISSURES = 8;              // pooled fissure-geyser decals (Act II hazard visual)
 
 // Game biome ids (acts.js) -> environment definitions.
-const BIOMES = { verge: forest, cinder: barrens, crown: river };
+export const BIOMES = { verge: forest, cinder: barrens, crown: river };
 
 const SHRINES = {
   fury: { title: 'Fury', name: 'Shrine of Fury', color: '#ff4d5e', hex: 0xff4d5e, icon: '✹', apply: (s) => { s.damage += 0.4; } },

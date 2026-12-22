@@ -1,0 +1,123 @@
+/* =====================================================================================
+   INKFIRE interface (?style=ink). Loaded by src/ink/index.js only; every rule sits under body.ink.
+   Covers the skill bar, vitals and floating combat text. Structure and motion stay hud.js's own:
+   nothing here may set `transform` on an element hud.js animates.
+   ===================================================================================== */
+@font-face {
+  font-family: 'Knewave'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(../vendor/fonts/knewave/knewave-latin-400-normal.woff2) format('woff2');
+}
+
+body.ink {
+  --k-ink: #17121b; --k-ink-2: #33283f; --k-paper: #f0e6cc; --k-paper-2: #d9c9ab; --k-verm: #e0341c; --k-ochre: #f2a51e;
+  --fire-lo: #c42d14; --fire: #ff7a1f; --fire-hi: #ffd98a;
+  --font-ink: 'Knewave', 'Grenze', Georgia, serif;
+  --brush-slab: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 200' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M30 11L46 14L61 16L76 13L92 17L108 14L123 9L138 7L154 3L170 5L185 8L200 11L216 13L232 12L247 14L262 18L278 13L294 12L309 7L324 8L340 8L356 6L371 7L386 11L402 12L418 15L433 18L448 15L464 14L480 13L495 10L510 5L526 7L542 7L557 10L572 13L588 19L604 17L619 17L634 13L650 14L666 8L681 6L696 8L712 8L728 11L743 13L758 14L774 19L790 16L805 19L820 14L836 12L852 9L867 6L882 7L898 13L914 15L929 17L944 16L960 17L968 22L938 31L968 40L933 46L962 52L910 57L990 62L929 71L964 77L915 81L985 88L935 94L978 101L934 108L978 113L923 118L978 126L942 130L973 137L926 140L977 145L937 151L982 158L930 163L983 170L938 175L978 183L946 186L930 182L915 183L900 183L884 179L868 181L853 185L838 184L822 188L806 187L791 190L776 189L760 193L744 188L729 187L714 186L698 187L682 185L667 181L652 184L636 184L620 184L605 186L590 186L574 191L558 192L543 194L528 190L512 192L496 193L481 191L466 185L450 184L434 184L419 183L404 182L388 184L372 185L357 184L342 187L326 189L310 194L295 195L280 194L264 195L248 194L233 189L218 190L202 185L186 183L171 183L156 186L140 184L124 187L109 187L94 188L78 193L62 194L47 197L32 197L16 195L12 178L22 164L10 155L22 137L9 123L18 107L8 91L21 77L10 63L25 48L4 40L24 27L9 17ZM632 120L748 119.3L748 121.5ZM657 30L752 29.4L752 31.5ZM630 52L745 50.8L745 53.5ZM785 117L869 115.4L869 119.5ZM734 22L822 20.7L822 23.5ZM853 40L955 39.1L955 40.8ZM647 118L773 116.4L773 119.0ZM888 113L970 111.2L970 114.0ZM800 149L902 147.8L902 149.8ZM778 115L962 112.8L962 117.1ZM718 117L893 116.1L893 117.7ZM778 39L915 37.8L915 39.8ZM870 120L970 118.8L970 121.6Z'/%3E%3C/svg%3E");
+  --brush-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 40' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M30 9L48 13L65 14L83 14L101 14L118 12L136 12L154 8L171 7L189 8L207 10L224 9L242 12L260 15L277 14L295 16L313 14L330 13L348 12L366 11L383 10L401 10L419 11L436 14L454 14L472 16L489 18L507 14L525 14L542 14L560 12L559 17L512 25L546 27L528 26L511 24L493 24L475 23L458 24L440 22L422 24L405 25L387 27L369 27L352 28L334 29L316 30L299 30L281 29L263 28L246 27L228 28L210 26L193 26L175 25L157 26L140 27L122 28L104 29L87 31L69 31L51 34L34 32L16 32L10 21L26 12ZM445 19L535 17.3L535 21.1ZM396 18L513 16.8L513 19.9ZM428 20L499 18.4L499 21.6ZM383 19L466 16.8L466 20.7ZM483 19L537 17.0L537 20.6ZM540 18L570 17.2L570 19.0ZM409 19L549 16.5L549 20.8ZM395 19L486 17.1L486 21.2ZM475 21L570 20.4L570 22.4ZM379 20L444 18.2L444 20.8ZM382 22L512 19.9L512 23.6ZM395 18L505 17.2L505 19.7ZM454 20L570 18.3L570 20.9Z'/%3E%3C/svg%3E");
+  --skew: -11deg;
+}
+
+/* ---------------------------------------------------------------- the slab: one loaded brush stroke */
+body.ink .hud-action.cf-frame {
+  border-color: transparent; background: none; outline: 0; box-shadow: none;
+  padding: calc(9 * var(--u)) calc(46 * var(--u)) calc(13 * var(--u)) calc(30 * var(--u));
+  contain: layout style;
+}
+body.ink .hud-action.cf-frame::before {
+  inset: calc(-6 * var(--u)) calc(-34 * var(--u)) calc(-5 * var(--u)) calc(-16 * var(--u));
+  translate: none; z-index: 0; background: var(--k-ink);
+  -webkit-mask: var(--brush-slab) center / 100% 100% no-repeat; mask: var(--brush-slab) center / 100% 100% no-repeat;
+}
+body.ink .hud-action.cf-frame::after { display: none; }
+body.ink .hud-div { background: var(--k-paper); opacity: .55; width: max(2px, round(calc(3 * var(--u)), 1px)); height: calc(38 * var(--u)); transform: skewX(var(--skew)); }
+body.ink .hud-row { gap: calc(9 * var(--u)); margin-top: calc(4 * var(--u)); }
+body.ink .hud-buffs { right: calc(100% + 34 * var(--u)); }
+body.ink .hud-slots { gap: calc(9 * var(--u)); }
+
+/* ---------------------------------------------------------------- vitals */
+body.ink .hud-lv {                                       /* the artist's seal */
+  width: round(calc(70 * var(--u)), 2px); height: round(calc(27 * var(--u)), 2px);
+  background: var(--k-verm); border-radius: calc(3 * var(--u)); corner-shape: round; box-shadow: inset 0 0 0 max(1px, round(calc(2 * var(--u)), 1px)) rgb(240 230 204 / .55);
+  color: var(--k-paper); rotate: -3deg;
+}
+body.ink .hud-lv::after { corner-shape: round; background: var(--k-paper); }
+body.ink .hud-lv-l { font: 400 calc(14 * var(--u)) / 1 var(--font-ink); }
+body.ink .hud-lv .num { font: 400 calc(20 * var(--u)) / 1 var(--font-ink); }
+body.ink .hud-hpbar { --h: round(calc(19 * var(--u)), 1px); }
+body.ink .hud-hpbar.capped::before, body.ink .hud-hpbar.capped::after { display: none; }
+body.ink .hud-hpbar .cf-bar-track {
+  border: 0; box-shadow: none; background: var(--k-ink-2); transform: skewX(var(--skew));
+  outline: max(1px, round(calc(2 * var(--u)), 1px)) solid var(--k-paper);
+}
+body.ink .hud-hpbar .cf-bar-fill {
+  background: linear-gradient(180deg, #ff7a55 0 24%, var(--k-verm) 24% 74%, #a81f14 74%);
+}
+body.ink .hud-hpbar .cf-bar-ghost { background: var(--k-paper); opacity: 1; }
+body.ink .hud-hpbar .cf-bar-ticks { background: linear-gradient(90deg, transparent calc(100% - max(2px, calc(3 * var(--u)))), var(--k-ink) 0) 0 0 / calc(100% / var(--n, 4)) 100% repeat-x; }
+body.ink .hud-xp { height: max(3px, round(calc(6 * var(--u)), 1px)); background: var(--k-ink-2); box-shadow: none; transform: skewX(var(--skew)); }
+body.ink .hud-xp > i { background: var(--k-ochre); }
+body.ink .hud-hp-n { font: 400 calc(27 * var(--u)) / 1 var(--font-ink); color: var(--k-paper); }
+body.ink .hud-sh-n { font: 400 calc(18 * var(--u)) / 1 var(--font-ink); }
+
+/* ---------------------------------------------------------------- sockets: slanted scraps of paper */
+body.ink .hud-action .hud-sock,
+body.ink .hud-action .hud-sk:not(.sweep):not(.empty) > .hud-sock,
+body.ink .hud-action .hud-dash:not(.sweep) > .hud-sock,
+body.ink .hud-action .hud-auto:not(.none) > .hud-sock,
+body.ink .hud-action .hud-ac .hud-ac-sock { border-color: transparent; border-radius: 0; corner-shape: round; background: none; box-shadow: none; }
+body.ink .hud-action .hud-sock::before, body.ink .hud-action .hud-ac-sock::before {
+  content: ""; position: absolute; inset: calc(-1 * var(--bw)); z-index: 0; transform: skewX(var(--skew));
+  background:
+    radial-gradient(circle, var(--el, var(--k-ink)) 34%, transparent 40%) 0 0 / calc(7 * var(--u)) calc(7 * var(--u)),
+    linear-gradient(205deg, var(--k-paper) 0 52%, color-mix(in oklab, var(--el, var(--k-paper-2)) 46%, var(--k-paper)) 52%);
+  outline: max(2px, round(calc(3 * var(--u)), 1px)) solid var(--k-paper);
+}
+/* the halftone only shades the lower corner: a paper wash covers the rest */
+body.ink .hud-action .hud-sock::after, body.ink .hud-action .hud-ac-sock::after {
+  content: ""; display: block; position: absolute; inset: calc(-1 * var(--bw)); width: auto; height: auto; border: 0; z-index: 0; transform: skewX(var(--skew));
+  background: linear-gradient(205deg, var(--k-paper) 0 38%, rgb(240 230 204 / .55) 52%, transparent 80%);
+}
+body.ink .hud-action .hud-sock > *, body.ink .hud-action .hud-ac-sock > * { z-index: 1; }
+body.ink .hud-action .hud-ac { margin-left: calc(8 * var(--u)); }
+body.ink .hud-action .hud-ac:not(.on) .hud-ac-sock { opacity: .6; }
+body.ink .hud-action .hud-sock-ico { position: relative; width: round(calc(var(--sz) * .74), 1px); height: round(calc(var(--sz) * .74), 1px); font-size: round(calc(var(--sz) * .74), 1px); }
+body.ink .hud-action .hud-cd, body.ink .hud-action .hud-clip { inset: calc(-1 * var(--bw)); border-radius: 0; corner-shape: round; transform: skewX(var(--skew)); }
+/* cooling: the scrap is soaked in ink and dries clockwise */
+body.ink .hud-action .hud-cd { background: conic-gradient(rgb(23 18 27 / 0) calc(var(--cd) - .35deg), rgb(23 18 27 / .86) calc(var(--cd) + .35deg)); }
+body.ink .hud-action .hud-hand { background: linear-gradient(180deg, var(--k-verm), transparent 90%); width: 3px; left: calc(50% - 1.5px); }
+body.ink .hud-action .sweep .hud-sock-ico { opacity: 1; filter: grayscale(1) contrast(1.1); }
+body.ink .hud-action .sweep > .hud-sock::before { outline-color: #8d8191; }
+body.ink .hud-action .empty > .hud-sock::before, body.ink .hud-action .none > .hud-sock::before { background: var(--k-ink-2); outline: max(2px, round(calc(2 * var(--u)), 1px)) dashed #7d7088; }
+body.ink .hud-action .empty > .hud-sock::after, body.ink .hud-action .none > .hud-sock::after { display: none; }
+body.ink .hud-action .hud-num { font: 400 calc(30 * var(--u)) / 1 var(--font-ink); color: var(--k-paper); -webkit-text-stroke: max(4px, round(calc(7 * var(--u)), 1px)) var(--k-ink); }
+
+/* key caps: a dab of ink with the letter left out */
+body.ink .hud-action .hud-key {
+  background: var(--k-ink); color: var(--k-paper); box-shadow: 0 0 0 max(1px, round(calc(2 * var(--u)), 1px)) var(--k-paper); border-radius: calc(2 * var(--u)); corner-shape: round;
+  font: 400 calc(14 * var(--u)) / 1 var(--font-ink); text-transform: uppercase; letter-spacing: 0; rotate: -4deg;
+  left: round(calc(-9 * var(--u)), 1px); top: round(calc(-7 * var(--u)), 1px);
+}
+body.ink .hud-action .hud-key.wide { left: 0; }
+body.ink .hud-action .hud-key .ico { --el: var(--k-paper); --el-lo: var(--k-paper); --el-hi: var(--k-verm); --ink: var(--k-ink); }
+body.ink .hud-action .hud-key .ico-glyph { color: var(--k-paper); }
+body.ink .hud-action .hud-ac .hud-key { left: auto; right: round(calc(-9 * var(--u)), 1px); }
+body.ink .hud-ac.on .ico-glyph { color: var(--k-verm); }
+body.ink .hud-action .hud-ac .ico { --metal: var(--k-ink); --metal-lo: var(--k-ink); --metal-hi: var(--k-ink-2); }
+
+/* ranks and dash charges: tally strokes */
+body.ink .hud-action .hud-rank, body.ink .hud-action .hud-charges { bottom: round(calc(-8 * var(--u)), 1px); }
+body.ink .hud-action .hud-rank > i { rotate: none; transform: skewX(-22deg); width: round(calc(6 * var(--u)), 1px); height: round(calc(12 * var(--u)), 1px); background: var(--k-ink-2); box-shadow: 0 0 0 max(1px, round(calc(1.5 * var(--u)), 1px)) var(--k-ink); }
+body.ink .hud-action .hud-rank > i.on { background: var(--pip, var(--k-paper)); }
+body.ink .hud-action .hud-charges > i { transform: skewX(-22deg); height: round(calc(9 * var(--u)), 1px); background: var(--k-ink-2); box-shadow: 0 0 0 max(1px, round(calc(2 * var(--u)), 1px)) var(--k-ink); }
+body.ink .hud-action .hud-charges > i.on > b { background: var(--el); }
+
+/* ---------------------------------------------------------------- damage lettering */
+body.ink .ftext {
+  font-family: var(--font-ink); font-weight: 400; font-size: 19px; letter-spacing: .5px; text-shadow: none;
+  -webkit-text-stroke: 5px var(--k-ink);
+}
+body.ink .ftext.crit { font-size: 28px; -webkit-text-stroke-width: 7px; }
+body.ink .ftext.label { font-family: var(--font-ink); font-weight: 400; font-size: 22px; text-transform: uppercase; -webkit-text-stroke: 6px var(--k-ink); text-shadow: none; }
+body.ink .ftext.label.big { font-size: 38px; -webkit-text-stroke-width: 9px; }
+
+@media (prefers-reduced-motion: reduce) { body.ink .hud-lv, body.ink .hud-key { rotate: none; } }

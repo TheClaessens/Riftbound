@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { ELEMENT_COLOR } from '../../../core/utils.js';
-import { spr, fireTier, scorch, flameLicks, fireDecal } from '../elements/fire.js';
+import { spr, fireTier, scorch, flameLicks, fireDecal, FIRE_STYLE } from '../elements/fire.js';
 
 // =====================================================================================
 //  FIRE hero visuals (owned by the fire VFX implementer; design/VFX.md, bible 10 §4.5–4.6, bible 09 §5).
@@ -107,6 +107,7 @@ const _tok = { n: 4, t: 0 };
 export function wildfire(game, pos, r) {
   const v = game.vfx;
   if (!v) return;
+  if (FIRE_STYLE.wildfire) return FIRE_STYLE.wildfire(game, pos, r);
   const T = fireTier(game);
   const mr = T === 0 ? 1.2 : 1.8;
   for (let i = _wild.length - 1; i >= 0; i--) if (v.time - _wild[i].t > 0.3) _wild.splice(i, 1);
@@ -172,6 +173,7 @@ export function castFlash(game, player, def, slot, point) {
   if (!v || !point) return;
   const d = player.facing;
   if (slot === 0) {
+    if (FIRE_STYLE.cast) return FIRE_STYLE.cast(game, player, point);
     // the coal is flicked off the palm: a flame flick along the aim + 3 ember streaks
     spr(v, 'fireHead', point.x + d.x * 0.15, point.y, point.z + d.z * 0.15, d.x * 4, 0, d.z * 4, 0.06, 0.3, 0, 6, 0, 0.35);
     spr(v, 'fireCore', point.x, point.y, point.z, 0, 0, 0, 0.05, 0.22);

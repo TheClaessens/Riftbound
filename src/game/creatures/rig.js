@@ -279,6 +279,10 @@ export function defineCreature(spec) {
 const VERT_HEAD = /* glsl */`
 uniform highp sampler2D boneTex;
 attribute vec3 aRig;
+#ifdef RIG_SKIN              // sculpted bodies (src/ink): up to 4 blended bones per vertex instead of one rigid bone
+attribute vec4 aSkinI;
+attribute vec4 aSkinW;
+#endif
 attribute vec4 iFx;
 attribute vec4 iRim;
 attribute vec4 iAcc;
@@ -295,11 +299,22 @@ varying vec4 vRigY;     // status looks: x height / model height (0 feet .. 1 to
 varying float vZap;     // shock crack-line strobe on/off (per instance, ~2 frames per 0.2 s)
 uniform float rigTime;  // seconds (renderer.js RIG_TIME); unset (0) in the depth / hull variants
 uniform float rigHeight; // model height of this creature type (m); 0 = unset (falls back to 1.7)
-mat4 rigBone() {
-  int x = int(aRig.x + 0.5) * 4;
+mat4 rigBoneAt(float b) {
+  int x = int(b + 0.5) * 4;
   int y = gl_InstanceID;
   return mat4(texelFetch(boneTex, ivec2(x, y), 0), texelFetch(boneTex, ivec2(x + 1, y), 0),
               texelFetch(boneTex, ivec2(x + 2, y), 0), texelFetch(boneTex, ivec2(x + 3, y), 0));
+}
+mat4 rigBone() {
+#ifdef RIG_SKIN
+  mat4 m = rigBoneAt(aSkinI.x) * aSkinW.x;
+  if (aSkinW.y > 0.0) m += rigBoneAt(aSkinI.y) * aSkinW.y;
+  if (aSkinW.z > 0.0) m += rigBoneAt(aSkinI.z) * aSkinW.z;
+  if (aSkinW.w > 0.0) m += rigBoneAt(aSkinI.w) * aSkinW.w;
+  return m;
+#else
+  return rigBoneAt(aRig.x);
+#endif
 }
 // Elite-only parts (trim 2) collapse to nothing on regular instances.
 float rigKeep() { return (aRig.z > 1.5 && iMisc.x < 0.5) ? 0.0 : 1.0; }
@@ -452,14 +467,17 @@ function patchHullMaterial(mat, uniforms) {
   mat.customProgramCacheKey = () => 'rig-hull-v3';
 }
 
+// opts: { outline, skin (blended bones, see RIG_SKIN), map, emissiveMap }
 export function makeRigMaterials(uniforms, opts = {}) {
-  const color = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const color = new THREE.MeshLambertMaterial({ vertexColors: true, map: opts.map ?? null, emissiveMap: opts.emissiveMap ?? null, emissive: opts.emissiveMap ? 0xffffff : 0x000000 });
   patchColorMaterial(color, uniforms);
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   patchDepthMaterial(depth, uniforms);
   const hull = new THREE.MeshBasicMaterial({ color: opts.outline ?? 0x15121a, side: THREE.BackSide });
   patchHullMaterial(hull, uniforms);
-  return { color, depth, hull };
+  const mats = { color, depth, hull };
+  if (opts.skin) for (const m of Object.values(mats)) m.defines = { ...m.defines, RIG_SKIN: '' };
+  return mats;
 }
 
 // ------------------------------------------------------------------ pose writer

@@ -1,10 +1,6 @@
 import * as THREE from 'three';
 import { fromScreen, smoothPolyline } from '../common.js';
-import {
-  makeBroadleaf, makePine, makeBirch, makeCanopy, makeBush, makeFern, makeRock, makeStump, makeLog,
-  makeMushrooms, makeReeds, makeLilies, makeTent, makePalisade, makeTotem, makeCampfire, makeTrophy,
-  makeCrates, makeBanner,
-} from '../props.js';
+import * as KIT from '../props.js';
 
 // =====================================================================================
 //  Act I — The Thornwood. A sunlit woodland glade: layered greens, wind-swept grass with
@@ -75,6 +71,11 @@ export const forest = {
   props(ctx) {
     const { rng } = ctx;
     const pal = PAL;
+    const {
+      makeBroadleaf, makePine, makeBirch, makeCanopy, makeBush, makeFern, makeRock, makeStump, makeLog,
+      makeMushrooms, makeReeds, makeLilies, makeTent, makePalisade, makeTotem, makeCampfire, makeTrophy,
+      makeCrates, makeBanner,
+    } = ctx.kit ? { ...KIT, ...ctx.kit } : KIT;
     const V = (n, fn) => Array.from({ length: n }, () => fn());
     const oaks = V(4, () => makeBroadleaf(rng, pal));
     const bigOaks = V(2, () => makeBroadleaf(rng, pal, { size: 1.3 }));

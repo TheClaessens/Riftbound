@@ -29,6 +29,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 //    water     null | { deep, shallow, foam, speed, sparkle, foamWidth, level }
 //    motes     [createMotes opts...]  kind 'dot' | 'leaf' | 'butterfly' (see motes.js)
 //    props(ctx) recipe: place everything with the ctx helpers below. Return nothing.
+//    make      null | art-style overrides (src/ink): { createGround, createField, createPropMaterial, createWaterMaterial,
+//              kit: { makeX: (rng, pal, o) => geometry } replacing recipes of the same name, keep(x, z, far) → false drops a
+//              placement, after({ root, near, far, owned, updaters }) adds extra meshes }
 //
 //  ctx (props recipe context):
 //    rng, pal (= def.palette), mask, heightFn, ARENA (55)
@@ -48,6 +51,7 @@ export const ARENA = 55;
 
 export function buildBiome(def, { engine, scene }) {
   const t0 = performance.now();
+  const make = { createGround, createField, createPropMaterial, createWaterMaterial, ...def.make };
   const rng = mulberry32(def.seed ?? 1);
   const root = new THREE.Group();
   root.name = `env.${def.id}`;
@@ -62,7 +66,7 @@ export function buildBiome(def, { engine, scene }) {
   const near = new PropBatch({ chunk: 36 }), far = new PropBatch({ chunk: 60 });
   const reserved = [], obstacles = [], footprints = [];
   const ctx = {
-    rng, pal: def.palette ?? {}, mask, heightFn, ARENA, layout,
+    rng, pal: def.palette ?? {}, kit: make.kit ?? null, mask, heightFn, ARENA, layout,
     y: (x, z) => heightFn(x, z),
     side: (x, z) => sideOf(x, z),
     free(x, z, r, o = {}) {
@@ -83,6 +87,7 @@ export function buildBiome(def, { engine, scene }) {
     solid(x, z, r) { if (Math.hypot(x, z) - r < ARENA + 1) obstacles.push({ x, z, r }); },
     footprint(x, z, r, keep = 0.2) { footprints.push({ x, z, r, keep }); },
     place(geo, it, o = {}) {
+      if (make.keep && !make.keep(it.x, it.z, o.far)) return;
       const p = { ...it };
       if (p.y === undefined) p.y = heightFn(p.x, p.z);
       (o.far ? far : near).add(geo, p);
@@ -105,13 +110,15 @@ export function buildBiome(def, { engine, scene }) {
   mask.stamp(footprints);
   mask.commit();
 
-  const propMat = createPropMaterial({ fade: true, key: `props` });
-  const farMat = createPropMaterial({ fade: false, key: `propsFar` });
-  for (const m of near.build(propMat, { castShadow: true, name: 'env.props' })) { root.add(m); owned.push(m); }
-  for (const m of far.build(farMat, { castShadow: false, name: 'env.far' })) { root.add(m); owned.push(m); }
+  const propMat = make.createPropMaterial({ fade: true, key: `props` });
+  const farMat = make.createPropMaterial({ fade: false, key: `propsFar` });
+  const nearMeshes = near.build(propMat, { castShadow: true, name: 'env.props' }), farMeshes = far.build(farMat, { castShadow: false, name: 'env.far' });
+  for (const m of nearMeshes) { root.add(m); owned.push(m); }
+  for (const m of farMeshes) { root.add(m); owned.push(m); }
+  make.after?.({ root, near: nearMeshes, far: farMeshes, owned, updaters });
 
   // ---------- ground ----------
-  const ground = createGround({ mask, heightFn, pal: def.ground });
+  const ground = make.createGround({ mask, heightFn, pal: def.ground });
   root.add(ground); owned.push(ground);
 
   // ---------- water ----------
@@ -121,7 +128,7 @@ export function buildBiome(def, { engine, scene }) {
     for (const p of ponds) geos.push(makePondGeometry(p.x, p.z, p.r, { y: def.water.level ?? -0.07 }));
     const wgeo = mergeGeometries(geos);
     geos.forEach((g) => g.dispose());
-    const wmat = createWaterMaterial(def.water, {
+    const wmat = make.createWaterMaterial(def.water, {
       width: rivers[0]?.width ?? 6, speed: def.water.speed ?? 0.8, sparkle: def.water.sparkle ?? 0.9, foamWidth: def.water.foamWidth ?? 0.45,
     });
     const water = new THREE.Mesh(wgeo, wmat);
@@ -139,8 +146,8 @@ export function buildBiome(def, { engine, scene }) {
   let band = zoomBand();
   let win = fieldWindow(engine, band);
   const fields = [];
-  if (def.grass) fields.push(createField({ mask, window: win, seed: (def.seed ?? 1) + 3, ...def.grass }));
-  if (def.flowers) fields.push(createField({ mask, window: win, kind: 'flower', seed: (def.seed ?? 1) + 5, ...def.flowers }));
+  if (def.grass) fields.push(make.createField({ mask, window: win, seed: (def.seed ?? 1) + 3, ...def.grass }));
+  if (def.flowers) fields.push(make.createField({ mask, window: win, kind: 'flower', seed: (def.seed ?? 1) + 5, ...def.flowers }));
   for (const f of fields) { root.add(f); owned.push(f); }
   const motes = (def.motes ?? []).map((m, i) => createMotes({ window: win, seed: (def.seed ?? 1) + 20 + i, ...m }));
   for (const m of motes) { root.add(m); owned.push(m); }

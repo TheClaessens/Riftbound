@@ -16,10 +16,15 @@ platform.loadingStart();
 installUiScale();   // 1rem snapped to device pixels (css/theme.css authors in --u)
 ensureIcons();      // inject the Crownforge icon sprite once
 
+// Art style: today's look, or the Inkfire slice with ?style=ink (src/ink/README.md). Loaded only when asked for.
+const ink = new URLSearchParams(location.search).get('style') === 'ink' ? await import('./ink/index.js') : null;
+await ink?.install();
+
 const engine = new Engine(document.getElementById('game'));
 const input = new Input(engine.canvas, engine.camera);
 const game = new Game(engine, input);
 window.__game = game; // handy for debugging in the console
+ink?.attach(game);
 platform.attach(game);
 platform.loadingStop();
 if (platform.autoStart) game.ui.menus._begin();   // straight into a run (the title's Begin Quest)

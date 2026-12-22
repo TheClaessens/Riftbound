@@ -602,6 +602,7 @@ export function createPropMaterial({ fade = true, key = 'props' } = {}) {
 // ---------- batching ----------
 const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3();
 const _n3 = new THREE.Matrix3();
+const EXTRA = [['uv', 2], ['aSmooth', 3]];   // optional attributes a prop kit may bring: atlas uv, welded normal (ink outlines)
 
 /**
  * Collects placements and merges them into world-space chunk meshes sharing one material.
@@ -631,11 +632,18 @@ export class PropBatch {
       let total = 0;
       for (const e of list) total += e.geo.attributes.position.count;
       const pos = new Float32Array(total * 3), nrm = new Float32Array(total * 3), col = new Float32Array(total * 3), sw = new Float32Array(total * 4);
+      const extra = EXTRA.filter(([n]) => list.some((e) => e.geo.attributes[n])).map(([n, k]) => ({ n, k, a: new Float32Array(total * k) }));   // textured kits only
       let o = 0;
       for (const e of list) {
         const g = e.geo, P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, W = g.attributes.sway;
         _n3.getNormalMatrix(e.matrix);
         const tr = e.tint ? e.tint[0] * e.shade : e.shade, tg = e.tint ? e.tint[1] * e.shade : e.shade, tb = e.tint ? e.tint[2] * e.shade : e.shade;
+        for (const x of extra) {
+          const A = g.attributes[x.n];
+          if (!A) continue;
+          if (x.n === 'uv') { for (let i = 0; i < P.count; i++) { x.a[(o + i) * 2] = A.getX(i); x.a[(o + i) * 2 + 1] = A.getY(i); } }
+          else for (let i = 0; i < P.count; i++) _v.fromBufferAttribute(A, i).applyMatrix3(_n3).normalize().toArray(x.a, (o + i) * 3);
+        }
         for (let i = 0; i < P.count; i++, o++) {
           _v.fromBufferAttribute(P, i).applyMatrix4(e.matrix);
           pos[o * 3] = _v.x; pos[o * 3 + 1] = _v.y; pos[o * 3 + 2] = _v.z;
@@ -651,6 +659,7 @@ export class PropBatch {
       geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
       geo.setAttribute('aSway', new THREE.BufferAttribute(sw, 4));
+      for (const x of extra) geo.setAttribute(x.n, new THREE.BufferAttribute(x.a, x.k));
       geo.computeBoundingSphere();
       geo.boundingSphere.radius += 0.5;     // wind margin
       const mesh = new THREE.Mesh(geo, material);
