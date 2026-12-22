@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="../../">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Concept test drive: the live game in a new body</title>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/hud.css">
+  <link rel="stylesheet" href="css/modals.css">
+  <link rel="stylesheet" href="css/menus.css">
+  <link rel="stylesheet" href="css/pact.css">
+  <style>
+    #wear { position: fixed; z-index: 99; right: 12px; bottom: 12px; display: flex; gap: 4px; padding: 4px; background: rgba(14, 10, 22, .82); border-radius: 8px; font: 600 13px/1 system-ui, sans-serif; }
+    #wear button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 5px; background: none; color: #d8cfe6; cursor: pointer; font: inherit; }
+    #wear button[aria-pressed="true"] { background: #f2a51e; color: #1a1020; }
+  </style>
+  <script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }</script>
+</head>
+<body>
+  <div id="game"></div>
+  <div id="fx-layer"></div>
+  <div id="ui"></div>
+  <div id="wear" role="group" aria-label="Pyromancer body"></div>
+  <script type="module">
+    import './src/main.js';
+    import { wear } from './art/concepts/ingame.js';
+    import { LOOKS } from './art/concepts/looks.js';
+    const bar = document.getElementById('wear'), q = new URLSearchParams(location.search);
+    let now = null, busy = null;
+    const pick = async (id) => { busy = id; const next = id ? await wear(window.__game, id) : null; if (busy !== id) return next?.off(); now?.off(); now = next; for (const b of bar.children) b.setAttribute('aria-pressed', b.dataset.id === id); };
+    for (const [id, name] of [['', 'Current'], ...Object.values(LOOKS).map((l) => [l.id, l.name])]) { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.textContent = name; b.onclick = () => { pick(id); b.blur(); }; bar.append(b); }
+    // keep clicks on the switcher out of the game's fire button
+    for (const e of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) bar.addEventListener(e, (ev) => ev.stopPropagation());
+    window.pickBody = pick;
+    const boot = () => (window.__game ? pick(q.get('concept') ?? 'a') : setTimeout(boot, 50)); boot();
+  </script>
+</body>
+</html>

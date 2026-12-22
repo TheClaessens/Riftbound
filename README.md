@@ -48,6 +48,7 @@ Then open http://localhost:8080. To play every class at any Rift Tier, tick **Un
 * [design/RAID_PASSES.md](design/RAID_PASSES.md) and [design/RAID.md](design/RAID.md): the v5 raid design passes and contract
 * [design/PASSES.md](design/PASSES.md): the 10 design passes that produced it
 * [ARCHITECTURE.md](ARCHITECTURE.md): module contracts
+* [art/README.md](art/README.md): three restyling concepts for the Pyromancer and the pipeline that sculpts them (not part of the game yet)
 * [design/UI.md](design/UI.md): the v3 "Crownforge" UI spec (tokens, primitives, icons, screens); [design/UI_PASSES.md](design/UI_PASSES.md): the UI design passes
 
 ## Balance simulation

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pyromancer art directions</title>
+<meta name="claude:search" content="Three playable-quality art directions for the Pyromancer, a hero in an isometric fantasy action game: Hearthforged (hand-painted), Prismglass (stained glass) and Inkfire (graphic ink). Turn the live 3D heroes, play their run, cast, slam, dash and victory moves, compare them at real play size, hear a sample cast sound, and read what each style means for world, effects, interface, sound and mechanics.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Almendra:wght@700&family=Metamorphous&family=Reggae+One&display=swap">
+<style>
+:root{color-scheme:dark;--plum:#1b1226;--bone:#f6ead2;--verm:#f0381c;--ochre:#f2a51e;--ink:#120d18}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--plum)}
+body{margin:0;background:var(--plum);color:var(--bone);font:500 17px/1.5 'Alegreya Sans',ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.02;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,48px);line-height:1.04;text-wrap:balance}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;padding:0 14px;border-radius:4px}
+:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+.pad{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.in{max-width:1240px;margin:auto}
+header{padding-block:22px 18px}
+header .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px 40px;align-items:end}
+
+#stage{position:relative;height:clamp(440px,68svh,820px);background:var(--plum) url(shots/triptych.jpg) center/cover;overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;opacity:0;touch-action:pan-y;cursor:grab;display:block}
+#view:active{cursor:grabbing}
+.live #view{opacity:1}
+#wait{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(90%,420px);padding:12px 16px 14px;background:var(--ink);border-radius:6px;text-align:center}
+#track{height:4px;margin-top:8px;background:#3a2c4c;border-radius:2px}#bar{height:100%;width:0;background:var(--ochre);border-radius:2px}
+.live #wait{display:none}
+#plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#plates button{min-height:64px;padding:8px 6px;border-radius:0;font-size:clamp(17px,2.5vw,32px);line-height:1.1}
+#plates button:nth-child(1){background:#c2440c;color:#fff3cf;font-family:Almendra,Georgia,serif;font-weight:700}
+#plates button:nth-child(2){background:#2a1a5c;color:#ffd45c;font-family:Metamorphous,Georgia,serif;font-size:clamp(14px,2.1vw,27px)}
+#plates button:nth-child(3){background:var(--bone);color:var(--ink);font-family:'Reggae One',Impact,sans-serif;font-size:clamp(16px,2.3vw,29px)}
+#plates button[aria-pressed=true]{box-shadow:inset 0 -7px 0 var(--ochre)}
+#tools{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between;padding-block:10px;background:var(--ink)}
+#tools>div{display:flex;flex-wrap:wrap;gap:2px}
+#tools button[aria-pressed=true]{background:var(--bone);color:var(--ink);font-weight:700}
+#tools button:hover:not([aria-pressed=true]){background:#33263f}
+
+.pickme{background:var(--verm);color:#160a10;padding-block:clamp(32px,4.5vw,64px)}
+.pickme .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px 56px}
+.pickme h2{font-family:'Reggae One',Impact,sans-serif;font-weight:400}
+.pickme p+p{margin-top:12px}.pickme :focus-visible{outline-color:var(--ink)}
+
+.size{background:#243d1f;padding-block:clamp(32px,4.5vw,60px)}
+.size h2{font-weight:800}.size .lead{max-width:64ch;margin-top:10px}
+.crops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.crops img{display:block;width:100%;aspect-ratio:1;border-radius:4px}
+.crops b{display:block;margin-top:8px;font-size:19px}
+.crops figcaption{line-height:1.35}
+
+.dir{padding-block:clamp(36px,5vw,72px)}
+.dir .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px 60px;align-items:start}
+.dir .idea{font-size:20px;line-height:1.4;margin-top:12px;max-width:46ch}
+.dir svg{display:block;width:100%;height:auto;margin-top:22px}
+.dir svg text.k{font:700 13px 'Alegreya Sans',sans-serif;text-anchor:middle;fill:currentColor}
+.dir svg text.n{font:400 27px 'Reggae One',Impact,sans-serif;fill:#f6ead2}
+.sw{display:flex;margin-top:20px;height:44px}.sw i{flex:1}.sw i:first-child{flex:2.2}
+dl{display:grid;gap:14px}dt{font-weight:800;font-size:19px}dd{max-width:62ch}
+.hear{margin-top:16px;padding:0 20px;font-weight:700}
+#hearthforged-notes{background:#f0d9a6;color:#33190f}
+#hearthforged-notes h2{font-family:Almendra,Georgia,serif;font-size:clamp(36px,4.8vw,60px)}#hearthforged-notes .hear{background:#8a2c0a;color:#fff3cf}
+#prismglass-notes{background:#160f33;color:#eee6ff}
+#prismglass-notes h2{font-family:Metamorphous,Georgia,serif;font-weight:400;color:#ffd45c}#prismglass-notes .hear{background:#ffd45c;color:#1a1036}
+#inkfire-notes{background:var(--bone);color:var(--ink)}
+#inkfire-notes h2{font-family:'Reggae One',Impact,sans-serif;font-weight:400}#inkfire-notes .hear{background:var(--ink);color:var(--bone)}
+#hearthforged-notes :focus-visible,#inkfire-notes :focus-visible{outline-color:#8a2c0a}
+
+.cost{padding-block:clamp(36px,5vw,72px)}
+.cost h2{font-weight:800}
+.scroll{overflow-x:auto;margin-top:20px}
+table{width:100%;border-collapse:collapse;line-height:1.35}
+th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid #4a3a5c}
+thead th{border-top:0;font-size:19px}tbody th{font-weight:700;width:19%}
+.next{margin-top:36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px 56px}
+.next h3{font-size:26px;line-height:1.15}.next ol{margin:0;padding-left:1.2em}.next li+li{margin-top:8px}
+@media(max-width:860px){header .in,.pickme .in,.dir .in,.next{grid-template-columns:minmax(0,1fr)}.crops{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#all{display:none}#stage{height:62svh;background-image:url(shots/inkfire.jpg)}#tools{justify-content:flex-start}#tools button{padding:0 11px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid #4a3a5c}.stack th,.stack td{border:0;width:auto!important;padding:3px 0}.stack td{display:flow-root;padding-left:8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:#c9b8dc}}
+</style>
+<script type="importmap">{"imports":{"three":"../../vendor/three/build/three.module.js","three/addons/":"../../vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="pad"><div class="in">
+  <h1>Three directions for the Pyromancer</h1>
+  <p>Same hero, same skeleton, same moves, three different worlds. Drag to turn them. Choose a name to step into one.</p>
+</div></header>
+
+<div id="stage" data-sel="all">
+  <canvas id="view" tabindex="0" aria-label="Live 3D view of the three Pyromancer concepts. Drag or use the arrow keys to turn them."></canvas>
+  <div id="wait" role="status"><span id="load">Loading the models</span><div id="track"><div id="bar"></div></div></div>
+</div>
+<div id="plates" role="group" aria-label="Concept">
+  <button type="button" data-id="a" aria-pressed="false">Hearthforged</button>
+  <button type="button" data-id="b" aria-pressed="false">Prismglass</button>
+  <button type="button" data-id="c" aria-pressed="false">Inkfire</button>
+</div>
+<div id="tools" class="pad">
+  <div id="clips" role="group" aria-label="Move">
+    <button type="button" data-clip="idle" aria-pressed="true">Idle</button><button type="button" data-clip="run" aria-pressed="false">Run</button><button type="button" data-clip="cast" aria-pressed="false">Cast</button><button type="button" data-clip="heavy" aria-pressed="false">Slam</button><button type="button" data-clip="dash" aria-pressed="false">Dash</button><button type="button" data-clip="victory" aria-pressed="false">Victory</button>
+  </div>
+  <div><button type="button" id="all" aria-pressed="true">All three</button><button type="button" id="angle" aria-pressed="false">Game angle</button><button type="button" id="pause">Pause</button></div>
+</div>
+
+<section class="pickme pad"><div class="in">
+  <h2>My pick is Inkfire</h2>
+  <div>
+    <p>It gives you the most distinctive game and, by my estimate, the cheapest world of the three to build. One shared ink shader does most of the styling, so a tree or a goblin needs a good shape and a few flat colours, not a day of texture painting.</p>
+    <p>It also carries furthest into the rest of the redo. Impact frames, brush lettering, drum hits and a freeze on every Perfect Dodge all come from the same idea.</p>
+    <p>The one thing I would borrow is Prismglass’s mechanic: reactions as mixed light. It suits the Prism Crown story better than anything in the other two.</p>
+  </div>
+</div></section>
+
+<section class="size pad"><div class="in">
+  <h2>At the size you actually play</h2>
+  <p class="lead">These are crops from the live game in Thornwood, enlarged. The hero is about 45 pixels tall on a 720p screen, so shape and value matter more than detail. The surrounding world is still today’s art.</p>
+  <div class="crops">
+    <figure><img src="shots/play-now.jpg" alt="Current Pyromancer in the game"><figcaption><b>Today</b>Clear shape, but one brown mass once the glow is on.</figcaption></figure>
+    <figure><img src="shots/play-a.jpg" alt="Hearthforged Pyromancer in the game"><figcaption><b>Hearthforged</b>The easiest to read. Hood, beard and brass separate cleanly.</figcaption></figure>
+    <figure><img src="shots/play-b.jpg" alt="Prismglass Pyromancer in the game"><figcaption><b>Prismglass</b>The halo reads. The small panes turn to noise and need merging.</figcaption></figure>
+    <figure><img src="shots/play-c.jpg" alt="Inkfire Pyromancer in the game"><figcaption><b>Inkfire</b>Black against green stands out. It needs its fire accents kept large.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="dir pad" id="hearthforged-notes"><div class="in">
+  <div><h2>Hearthforged</h2><p class="idea">A storybook kingdom made by hand. Everything is chunky, worn and a little too big, painted with visible brushwork.</p>
+    <div class="sw" aria-hidden="true"><i style="background:#c2440c"></i><i style="background:#e0a83c"></i><i style="background:#93552a"></i><i style="background:#3d4a72"></i><i style="background:#5f8a30"></i><i style="background:#d6cba8"></i></div>
+    <svg viewBox="0 0 440 130" data-hud="a" role="img" aria-label="Interface sample: brass-bound health flask and parchment skill tiles on a stitched leather strap"></svg>
+    <button type="button" class="hear" data-sound="a">Play its cast sound</button></div>
+  <dl>
+    <div><dt>World</dt><dd>Mossy flagstones, fat chamfers, warm sun and cool shadow. Acts change by season and craft: timber, clay, copper.</dd></div>
+    <div><dt>Effects</dt><dd>Soft tongues of painted flame with a few colour bands, and embers that linger after the hit.</dd></div>
+    <div><dt>Interface</dt><dd>Stitched leather, brass rivets and parchment tiles. Health is liquid in a flask.</dd></div>
+    <div><dt>Sound</dt><dd>Bellows, crackle and a soft anvil. Low brass and fiddle for music.</dd></div>
+    <div><dt>Mechanics</dt><dd>Heat as craft. Casting stokes the kiln, a slam vents it, and evolved spells are hammered out at an anvil between waves.</dd></div>
+  </dl>
+</div></section>
+
+<section class="dir pad" id="prismglass-notes"><div class="in">
+  <div><h2>Prismglass</h2><p class="idea">A cathedral that got up and walked. Heroes are leaded glass with their element burning inside them.</p>
+    <div class="sw" aria-hidden="true"><i style="background:#c4121c"></i><i style="background:#ff7212"></i><i style="background:#ffd45c"></i><i style="background:#5a1c8c"></i><i style="background:#1a34c4"></i><i style="background:#1a86c8"></i></div>
+    <svg viewBox="0 0 440 130" data-hud="b" role="img" aria-label="Interface sample: rose-window health with two dark panes and lancet-window skill slots"></svg>
+    <button type="button" class="hear" data-sound="b">Play its cast sound</button></div>
+  <dl>
+    <div><dt>World</dt><dd>Dark naves lit through coloured windows. Rose-window floors light up to show where a boss will strike.</dd></div>
+    <div><dt>Effects</dt><dd>Hard shards of light and coloured caustics. Enemies crack, then shatter.</dd></div>
+    <div><dt>Interface</dt><dd>Leaded panes. Health is a rose window, and panes go dark as you are hit.</dd></div>
+    <div><dt>Sound</dt><dd>Struck glass, organ and choir, with a long stone echo.</dd></div>
+    <div><dt>Mechanics</dt><dd>Light as resource. The six reactions become colour mixing: cross two beams and the colour they make is the spell.</dd></div>
+  </dl>
+</div></section>
+
+<section class="dir pad" id="inkfire-notes"><div class="in">
+  <div><h2>Inkfire</h2><p class="idea">A comic drawn during the fight. Blade shapes, four flat inks and a line that boils.</p>
+    <div class="sw" aria-hidden="true"><i style="background:#120d18"></i><i style="background:#f0381c"></i><i style="background:#f2a51e"></i><i style="background:#fff0a8"></i><i style="background:#8d7894"></i><i style="background:#d9c7a6"></i></div>
+    <svg viewBox="0 0 440 130" data-hud="c" role="img" aria-label="Interface sample: brush-stroke health bar with halftone edge and slanted panel skill slots"></svg>
+    <button type="button" class="hear" data-sound="c">Play its cast sound</button></div>
+  <dl>
+    <div><dt>World</dt><dd>Paper ground, jagged rock and torn banners. Each act gets one spot colour: vermilion, then ochre, then storm blue.</dd></div>
+    <div><dt>Effects</dt><dd>Brush flames drawn at 12 frames a second with a black edge. Big hits get a one-frame inked freeze.</dd></div>
+    <div><dt>Interface</dt><dd>Slanted panels, brush strokes and halftone. Damage numbers are lettering.</dd></div>
+    <div><dt>Sound</dt><dd>Brush swish, taiko and plucked strings. Silence just before the big hit.</dd></div>
+    <div><dt>Mechanics</dt><dd>Timing as resource. A Perfect Dodge freezes the page for a free hit. Casts leave wet ink that fire lights, frost locks and storm runs along.</dd></div>
+  </dl>
+</div></section>
+
+<section class="cost pad"><div class="in">
+  <h2>What each one costs</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th></th><th>Today</th><th>Hearthforged</th><th>Prismglass</th><th>Inkfire</th></tr></thead>
+    <tbody>
+      <tr><th>Hero in the game</th><td data-l="Today">1,921 triangles</td><td data-l="Hearthforged">17,808 triangles, 2.4 MB</td><td data-l="Prismglass">28,220 triangles, 1.8 MB</td><td data-l="Inkfire">7,492 triangles, 1.0 MB</td></tr>
+      <tr><th>Hero in this viewer</th><td data-l="Today">Same model</td><td data-l="Hearthforged">49,871 triangles</td><td data-l="Prismglass">61,220 triangles</td><td data-l="Inkfire">27,210 triangles</td></tr>
+      <tr><th>Painted maps</th><td data-l="Today">None</td><td data-l="Hearthforged">Four per asset</td><td data-l="Prismglass">None, colour sits in the glass</td><td data-l="Inkfire">Two per asset</td></tr>
+      <tr><th>Work per new asset (my estimate)</th><td data-l="Today">Low</td><td data-l="Hearthforged">High. Every prop needs its own paint.</td><td data-l="Prismglass">High. Panes are laid out by hand, then simplified for play size.</td><td data-l="Inkfire">Medium. Shape first, paint is quick.</td></tr>
+      <tr><th>Biggest risk</th><td data-l="Today"></td><td data-l="Hearthforged">Looks like many other fantasy games.</td><td data-l="Prismglass">Busy with a full horde on screen.</td><td data-l="Inkfire">Dark heroes in dark biomes need careful ground values.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="next">
+    <h3>What I would do after you choose</h3>
+    <ol><li>One full slice in the chosen style: this hero, one goblin, one patch of Thornwood, the fire bolt and the skill bar.</li><li>Test it with a full horde on screen, for readability and frame rate.</li><li>Then roll out to the other three heroes, enemies and bosses, act by act.</li></ol>
+  </div>
+</div></section>
+<script type="module" src="page.js"></script>
+</body>
+</html>

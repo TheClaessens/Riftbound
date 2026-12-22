@@ -14,3 +14,6 @@
 .claude/settings.local.json
 
 node_modules/
+
+# Python caches of the model pipeline (art/forge)
+__pycache__/
