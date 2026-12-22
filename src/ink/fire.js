@@ -211,8 +211,8 @@ export function inkPresets() {
   for (const d of Object.values(PARTICLES)) if (d.layer === 'paint') d.ink = 1;
   const P = (name, o) => { if (PARTICLES[name]) Object.assign(PARTICLES[name], o); };
   P('fireHead', { color: O, shade: V }); P('fireOrb', { color: step([[0, Y], [1, Y]]), shade: O });
-  P('fireBillow', { color: step([[0, W], [0.12, Y], [0.26, O], [0.42, V], [0.56, I]]), shade: step([[0, Y], [0.12, O], [0.26, V], [0.42, I], [0.56, I]]), alpha: 1, sizeCurve: [[0, 0.5], [0.2, 0.9], [1, 1.05]] });
-  P('fireSoot', { color: I, shade: I, alpha: [[0, 0], [0.08, 0.8], [1, 0.8]], ink: 0.3, sizeCurve: [[0, 0.5], [1, 1.1]] });
+  P('fireBillow', { color: step([[0, W], [0.12, Y], [0.26, O], [0.42, V], [0.56, I]]), shade: step([[0, Y], [0.12, O], [0.26, V], [0.42, I], [0.56, I]]), alpha: 1, sizeCurve: [[0, 0.5], [0.2, 0.9], [1, 0.9]], erode: [[0, 0], [0.40, 0.05], [0.72, 1], [1, 1]] });   // the black stage is torn apart at once: smoke must never hide foes
+  P('fireSoot', { color: 0x8d8090, shade: 0x6a5d72, alpha: [[0, 0], [0.08, 0.42], [1, 0.3]], ink: 1, sizeCurve: [[0, 0.4], [1, 0.8]], erode: [[0, 0.1], [0.35, 0.2], [0.8, 1], [1, 1]] });
   for (const n of [0, 1, 2]) P('mixedDust' + n, { color: 0xf0e6cc, shade: 0xc2b2a0, alpha: 1, ink: 1, sizeCurve: [[0, 0.35], [0.2, 0.62], [1, 0.5]] });
 }
 
